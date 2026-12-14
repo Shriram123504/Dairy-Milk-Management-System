@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My Payments — DairyPro{% endblock %}
+{% block page_title %}My Payments{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>My Payment History</h2><p>Read-only view of your bills, paid amounts, and pending balance</p></div>
+</div>
+{% if not farmer %}
+<div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--text-muted);">No farmer profile linked to your account. Please contact the administrator.</div></div>
+{% else %}
+<div class="stats-grid" style="margin-bottom:20px;">
+  <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-coins"></i></div><div class="stat-info"><div class="stat-value">₹{{ total_earnings|floatformat:2 }}</div><div class="stat-label">Total Earnings</div></div></div>
+  <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><div class="stat-value">₹{{ total_paid|floatformat:2 }}</div><div class="stat-label">Total Paid</div></div></div>
+  <div class="stat-card"><div class="stat-icon red"><i class="fas fa-wallet"></i></div><div class="stat-info"><div class="stat-value">₹{{ pending_balance|floatformat:2 }}</div><div class="stat-label">Pending Balance</div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Period</th><th>Qty (L)</th><th>Total Amount</th><th>Paid</th><th>Due</th><th>Method</th><th>Status</th><th>Date</th><th>Bill</th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.from_date|date:"d M" }} – {{ p.to_date|date:"d M Y" }}</td>
+          <td>{{ p.total_quantity|floatformat:1 }}</td>
+          <td><strong>₹{{ p.total_amount|floatformat:2 }}</strong></td>
+          <td style="color:var(--success)">₹{{ p.paid_amount|floatformat:2 }}</td>
+          <td style="color:{% if p.due_amount > 0 %}var(--danger){% else %}var(--success){% endif %}"><strong>₹{{ p.due_amount|floatformat:2 }}</strong></td>
+          <td>{{ p.get_payment_method_display|default:"—" }}</td>
+          <td><span class="badge {% if p.status == 'paid' %}badge-success{% elif p.status == 'partial' %}badge-warning{% else %}badge-danger{% endif %}">{{ p.status|title }}</span></td>
+          <td>{{ p.payment_date|date:"d M Y"|default:"—" }}</td>
+          <td><a href="{% url 'payment_detail' p.pk %}" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted);">No payment bills generated yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

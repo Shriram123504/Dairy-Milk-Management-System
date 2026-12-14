@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Accountant Dashboard — DairyPro{% endblock %}
+{% block page_title %}Accountant Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_payments_count }}</div>
+            <div class="stat-label">Total Payment Bills</div>
+            <div class="stat-sub">₹{{ total_payable|floatformat:0 }} payable</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">₹{{ paid_amount|floatformat:0 }}</div>
+            <div class="stat-label">Paid Amount</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-hourglass-half"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">₹{{ pending_amount|floatformat:0 }}</div>
+            <div class="stat-label">Pending Amount</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon amber"><i class="fas fa-adjust"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ partial_count }}</div>
+            <div class="stat-label">Partial Payments</div>
+            <div class="stat-sub">₹{{ partial_due|floatformat:0 }} due</div>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-calendar-check" style="color:var(--primary)"></i> Daily &amp; Monthly Payment Summary</h3>
+        </div>
+        <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div style="background:var(--primary-pale);padding:16px;border-radius:10px;">
+                    <div style="font-size:12px;color:var(--text-muted);">Paid Today</div>
+                    <div style="font-size:22px;font-weight:700;color:var(--primary);">₹{{ today_paid|floatformat:2 }}</div>
+                </div>
+                <div style="background:#e3f2fd;padding:16px;border-radius:10px;">
+                    <div style="font-size:12px;color:var(--text-muted);">Paid This Month</div>
+                    <div style="font-size:22px;font-weight:700;color:#1565c0;">₹{{ month_paid|floatformat:2 }}</div>
+                </div>
+            </div>
+            <div style="margin-top:16px;padding:12px 16px;background:#f8fdf9;border:1px solid var(--border);border-radius:10px;">
+                <span style="font-size:13px;color:var(--text-muted);">Bills Generated This Month:</span>
+                <strong style="float:right;">₹{{ month_billed|floatformat:2 }}</strong>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-bolt" style="color:var(--accent)"></i> Quick Actions</h3>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <a href="{% url 'generate_bill' %}" class="btn btn-primary" style="justify-content:center;"><i class="fas fa-plus-circle"></i> Generate Farmer Bill</a>
+            <a href="{% url 'payment_list' %}" class="btn btn-outline" style="justify-content:center;"><i class="fas fa-file-invoice-dollar"></i> Manage Payments</a>
+            <a href="{% url 'payment_report' %}" class="btn btn-outline" style="justify-content:center;"><i class="fas fa-chart-bar"></i> Financial Payment Report</a>
+            <a href="{% url 'pending_payment_report' %}" class="btn btn-accent" style="justify-content:center;"><i class="fas fa-exclamation-circle"></i> Pending Payments Report</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-history" style="color:var(--primary)"></i> Recent Payment Records</h3>
+        <a href="{% url 'payment_list' %}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Farmer</th><th>Period</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for p in recent_payments %}
+                <tr>
+                    <td><strong>{{ p.farmer.name }}</strong><br><small style="color:var(--text-muted)">{{ p.farmer.farmer_id }}</small></td>
+                    <td>{{ p.from_date|date:"d M" }} – {{ p.to_date|date:"d M Y" }}</td>
+                    <td>₹{{ p.total_amount|floatformat:2 }}</td>
+                    <td style="color:var(--success)">₹{{ p.paid_amount|floatformat:2 }}</td>
+                    <td style="color:{% if p.due_amount > 0 %}var(--danger){% else %}var(--success){% endif %}"><strong>₹{{ p.due_amount|floatformat:2 }}</strong></td>
+                    <td><span class="badge {% if p.status == 'paid' %}badge-success{% elif p.status == 'partial' %}badge-warning{% else %}badge-danger{% endif %}">{{ p.status|title }}</span></td>
+                    <td>{{ p.payment_date|date:"d M Y"|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">No payment records yet</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

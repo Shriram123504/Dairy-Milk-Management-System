@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Milk Collections — DairyPro{% endblock %}
+{% block page_title %}My Milk Collections{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>My Milk Collection History</h2><p>Read-only record of your morning and evening milk deliveries</p></div>
+</div>
+{% if not farmer %}
+<div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--text-muted);">No farmer profile linked to your account. Please contact the administrator.</div></div>
+{% else %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body">
+    <form method="get" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="margin:0;"><label class="form-label">From Date</label><input type="date" name="from_date" value="{{ from_date }}" class="form-control"></div>
+      <div class="form-group" style="margin:0;"><label class="form-label">To Date</label><input type="date" name="to_date" value="{{ to_date }}" class="form-control"></div>
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Shift</label>
+        <select name="shift" class="form-control">
+          <option value="">All</option>
+          <option value="morning" {% if shift == 'morning' %}selected{% endif %}>Morning</option>
+          <option value="evening" {% if shift == 'evening' %}selected{% endif %}>Evening</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'my_collections' %}" class="btn btn-outline">Reset</a>
+    </form>
+  </div>
+</div>
+
+<div class="stats-grid" style="margin-bottom:20px;">
+  <div class="stat-card"><div class="stat-icon green"><i class="fas fa-flask"></i></div><div class="stat-info"><div class="stat-value">{{ total_qty|floatformat:1 }}L</div><div class="stat-label">Total Quantity</div></div></div>
+  <div class="stat-card"><div class="stat-icon amber"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><div class="stat-value">₹{{ total_amt|floatformat:2 }}</div><div class="stat-label">Total Amount</div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Date</th><th>Shift</th><th>Qty (L)</th><th>Fat%</th><th>SNF%</th><th>Rate/L</th><th>Total Amount</th></tr></thead>
+        <tbody>
+        {% for c in collections %}
+        <tr>
+          <td>{{ c.date|date:"d M Y" }}</td>
+          <td><span class="badge {% if c.shift == 'morning' %}badge-info{% else %}badge-warning{% endif %}">{{ c.shift|title }}</span></td>
+          <td><strong>{{ c.quantity }}</strong></td>
+          <td>{{ c.fat }}</td>
+          <td>{{ c.snf }}</td>
+          <td>₹{{ c.rate|floatformat:2 }}</td>
+          <td><strong style="color:var(--success)">₹{{ c.total_amount|floatformat:2 }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">No collection records found.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

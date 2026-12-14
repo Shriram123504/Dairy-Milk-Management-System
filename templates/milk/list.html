@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Milk Collection — DairyPro{% endblock %}
+{% block page_title %}Milk Collection{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Milk Collection</h2><p>Record and manage daily milk collection entries</p></div>
+    {% if user_role == 'admin' or user_role == 'staff' %}
+    <a href="{% url 'collection_add' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Record Collection</a>
+    {% endif %}
+</div>
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body">
+    <form method="get" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="margin:0;flex:1;min-width:160px;">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" value="{{ filter_date }}" class="form-control">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label class="form-label">Shift</label>
+        <select name="shift" class="form-control">
+          <option value="">All Shifts</option>
+          <option value="morning" {% if shift == "morning" %}selected{% endif %}>Morning</option>
+          <option value="evening" {% if shift == "evening" %}selected{% endif %}>Evening</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;min-width:180px;">
+        <label class="form-label">Farmer</label>
+        <select name="farmer" class="form-control">
+          <option value="">All Farmers</option>
+          {% for f in farmers %}
+          <option value="{{ f.pk }}" {% if farmer_id == f.pk|stringformat:"s" %}selected{% endif %}>{{ f.farmer_id }} - {{ f.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+  </div>
+</div>
+{% if collections %}
+<div class="stats-grid" style="margin-bottom:20px;">
+  <div class="stat-card"><div class="stat-icon green"><i class="fas fa-flask"></i></div><div class="stat-info"><div class="stat-value">{{ total_qty|floatformat:1 }}L</div><div class="stat-label">Total Quantity</div></div></div>
+  <div class="stat-card"><div class="stat-icon amber"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><div class="stat-value">&#8377;{{ total_amt|floatformat:0 }}</div><div class="stat-label">Total Amount</div></div></div>
+  <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-list"></i></div><div class="stat-info"><div class="stat-value">{{ collections|length }}</div><div class="stat-label">Entries</div></div></div>
+</div>
+{% endif %}
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Farmer</th><th>Date</th><th>Shift</th><th>Qty (L)</th><th>Fat%</th><th>SNF%</th><th>Rate/L</th><th>Amount</th><th>Recorded By</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for c in collections %}
+        <tr>
+          <td><strong>{{ c.farmer.name }}</strong><br><small style="color:var(--text-muted)">{{ c.farmer.farmer_id }}</small></td>
+          <td>{{ c.date|date:"d M Y" }}</td>
+          <td><span class="badge {% if c.shift == 'morning' %}badge-info{% else %}badge-warning{% endif %}">{{ c.shift|title }}</span></td>
+          <td><strong>{{ c.quantity }}</strong></td>
+          <td>{{ c.fat }}</td>
+          <td>{{ c.snf }}</td>
+          <td>&#8377;{{ c.rate|floatformat:2 }}</td>
+          <td><strong style="color:var(--success)">&#8377;{{ c.total_amount|floatformat:2 }}</strong></td>
+          <td><small style="color:var(--text-muted)">{{ c.recorded_by.username|default:"—" }}</small></td>
+          <td>
+            {% if user_role == 'admin' or user_role == 'staff' %}
+            <a href="{% url 'collection_edit' c.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+            {% endif %}
+            {% if user_role == 'admin' %}
+            <a href="{% url 'collection_delete' c.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted)">No collections found for this date</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

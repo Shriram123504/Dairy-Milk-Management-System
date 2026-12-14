@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DairyPro Management{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a472a;
+            --primary-light: #2d6a4f;
+            --primary-pale: #e8f5e9;
+            --accent: #f4a300;
+            --accent-light: #fff3cd;
+            --danger: #c0392b;
+            --success: #27ae60;
+            --info: #2980b9;
+            --white: #ffffff;
+            --bg: #f0f4f1;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 24px rgba(26,71,42,0.10);
+            --radius: 14px;
+            --text: #1a2e23;
+            --text-muted: #6b8f71;
+            --border: #d4e8da;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-width);
+            background: linear-gradient(160deg, #0d2b18 0%, #1a472a 50%, #2d6a4f 100%);
+            z-index: 100; overflow-y: auto; overflow-x: hidden;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+            transition: transform 0.3s ease;
+        }
+        .sidebar-brand {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-brand h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--white);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .sidebar-brand span {
+            display: block;
+            font-size: 11px;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        .sidebar-brand .logo-icon {
+            font-size: 28px; margin-bottom: 8px;
+            background: var(--accent); color: var(--primary);
+            width: 44px; height: 44px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .sidebar nav { padding: 16px 0; }
+        .nav-section-title {
+            font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: rgba(255,255,255,0.38); padding: 16px 24px 6px;
+            font-weight: 600;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 24px; color: rgba(255,255,255,0.75);
+            text-decoration: none; font-size: 14px; font-weight: 400;
+            transition: all 0.2s; border-left: 3px solid transparent;
+            position: relative; overflow: hidden;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--white); background: rgba(255,255,255,0.08);
+            border-left-color: var(--accent);
+        }
+        .nav-link.active { background: rgba(244,163,0,0.12); font-weight: 500; }
+        .nav-link i { width: 18px; text-align: center; font-size: 15px; }
+        
+        /* MAIN */
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+        .topbar {
+            background: var(--white); padding: 14px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(26,71,42,0.06);
+            position: sticky; top: 0; z-index: 90;
+        }
+        .topbar-title { font-size: 20px; font-weight: 600; font-family: 'Playfair Display', serif; }
+        .topbar-right { display: flex; align-items: center; gap: 20px; }
+        .topbar-date { font-size: 13px; color: var(--text-muted); }
+        .user-badge {
+            display: flex; align-items: center; gap: 10px;
+            background: var(--primary-pale); padding: 8px 14px;
+            border-radius: 50px; cursor: pointer; text-decoration: none;
+            transition: all 0.2s; color: var(--primary);
+        }
+        .user-badge:hover { background: var(--border); }
+        .user-badge .avatar {
+            width: 30px; height: 30px; background: var(--primary);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 13px; font-weight: 600;
+        }
+        .content-area { padding: 28px 32px; flex: 1; }
+        
+        /* CARDS */
+        .card {
+            background: var(--white); border-radius: var(--radius);
+            box-shadow: var(--card-shadow); border: 1px solid var(--border);
+            overflow: hidden; transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .card:hover { box-shadow: 0 8px 32px rgba(26,71,42,0.15); }
+        .card-header {
+            padding: 18px 22px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(135deg, #f8fdf9, #f0f9f2);
+        }
+        .card-header h3 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .card-body { padding: 22px; }
+        
+        /* STAT CARDS */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 28px; }
+        .stat-card {
+            background: var(--white); border-radius: var(--radius);
+            padding: 22px; box-shadow: var(--card-shadow); border: 1px solid var(--border);
+            display: flex; align-items: flex-start; gap: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: slideUp 0.4s ease both;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(26,71,42,0.15); }
+        .stat-icon {
+            width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .stat-icon.green { background: var(--primary-pale); color: var(--primary); }
+        .stat-icon.amber { background: #fff8e1; color: #f57c00; }
+        .stat-icon.blue { background: #e3f2fd; color: #1565c0; }
+        .stat-icon.red { background: #fce4ec; color: #c62828; }
+        .stat-info { flex: 1; }
+        .stat-value { font-size: 26px; font-weight: 700; font-family: 'Playfair Display', serif; color: var(--text); line-height: 1; }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+        .stat-sub { font-size: 12px; color: var(--success); margin-top: 6px; }
+        
+        /* TABLES */
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 12px 14px; text-align: left; font-weight: 500; font-size: 13px; letter-spacing: 0.3px; }
+        th:first-child { border-radius: 8px 0 0 0; }
+        th:last-child { border-radius: 0 8px 0 0; }
+        td { padding: 12px 14px; border-bottom: 1px solid #f0f5f1; vertical-align: middle; }
+        tr:hover td { background: #f8fdf9; }
+        tr:last-child td { border-bottom: none; }
+        
+        /* BADGES */
+        .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .badge-secondary { background: #e2e3e5; color: #383d41; }
+        
+        /* BUTTONS */
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; transition: all 0.2s; border: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,71,42,0.3); }
+        .btn-accent { background: var(--accent); color: var(--text); }
+        .btn-accent:hover { background: #e6940a; transform: translateY(-1px); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #a93226; }
+        .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary-pale); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+        .btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 8px; }
+        
+        /* FORMS */
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+        .form-control {
+            width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+            border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s; background: white; color: var(--text);
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,71,42,0.08); }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        
+        /* ALERTS/MESSAGES */
+        .messages-container { margin-bottom: 20px; }
+        .alert { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 10px; font-size: 14px; margin-bottom: 8px; animation: slideDown 0.3s ease; }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+        
+        /* PAGE HEADER */
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+        .page-header h2 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--text); }
+        .page-header p { font-size: 14px; color: var(--text-muted); margin-top: 3px; }
+        
+        /* SEARCH */
+        .search-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+        .search-input { flex: 1; padding: 9px 14px 9px 38px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b8f71' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.7a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") no-repeat 12px center; }
+        .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,71,42,0.08); }
+
+        /* ANIMATIONS */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .content-area { animation: fadeIn 0.3s ease; }
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.10s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.20s; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-light); }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .content-area { padding: 16px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        /* TOOLTIP */
+        .tooltip-wrap { position: relative; }
+        .tooltip-wrap::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); background: #1a2e23; color: white; font-size: 11px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        .tooltip-wrap:hover::after { opacity: 1; }
+        
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+        .empty-state h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+        
+        /* BREADCRUMB */
+        .breadcrumb { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .breadcrumb a { color: var(--primary); text-decoration: none; }
+        .breadcrumb span { margin: 0 6px; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon"><i class="fas fa-cow"></i></div>
+            <h1>DairyPro</h1>
+            <span>Management System</span>
+        </div>
+        <nav>
+            <div class="nav-section-title">Main</div>
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+
+            {% if user_role == 'farmer' %}
+            <div class="nav-section-title">Farmer Portal</div>
+            {% if linked_farmer %}
+            <a href="{% url 'farmer_detail' linked_farmer.pk %}" class="nav-link {% if request.resolver_match.url_name == 'farmer_detail' %}active{% endif %}">
+                <i class="fas fa-id-card"></i> My Profile
+            </a>
+            {% endif %}
+            <a href="{% url 'my_collections' %}" class="nav-link {% if request.resolver_match.url_name == 'my_collections' %}active{% endif %}">
+                <i class="fas fa-flask"></i> My Collections
+            </a>
+            <a href="{% url 'my_payments' %}" class="nav-link {% if request.resolver_match.url_name == 'my_payments' %}active{% endif %}">
+                <i class="fas fa-wallet"></i> My Payments
+            </a>
+            <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <i class="fas fa-user-cog"></i> Account Settings
+            </a>
+            {% else %}
+
+            <div class="nav-section-title">Farmers</div>
+            <a href="{% url 'farmer_list' %}" class="nav-link {% if 'farmer' in request.resolver_match.url_name and request.resolver_match.url_name != 'farmer_report' %}active{% endif %}">
+                <i class="fas fa-users"></i> Farmers
+            </a>
+
+            <div class="nav-section-title">Milk</div>
+            <a href="{% url 'collection_list' %}" class="nav-link {% if 'collection' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-flask"></i> Milk Collection
+            </a>
+            {% if user_role == 'admin' %}
+            <a href="{% url 'milk_rates' %}" class="nav-link {% if request.resolver_match.url_name == 'milk_rates' %}active{% endif %}">
+                <i class="fas fa-tag"></i> Rate Management
+            </a>
+            {% endif %}
+            {% if user_role == 'admin' or user_role == 'staff' %}
+            <a href="{% url 'inventory_list' %}" class="nav-link {% if 'inventory' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-boxes"></i> Inventory
+            </a>
+            {% endif %}
+
+            {% if user_role == 'admin' or user_role == 'accountant' %}
+            <div class="nav-section-title">Payments</div>
+            <a href="{% url 'payment_list' %}" class="nav-link {% if request.resolver_match.url_name == 'payment_list' %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i> Farmer Bills
+            </a>
+            <a href="{% url 'generate_bill' %}" class="nav-link {% if request.resolver_match.url_name == 'generate_bill' %}active{% endif %}">
+                <i class="fas fa-plus-circle"></i> Generate Bill
+            </a>
+            <a href="{% url 'customer_list' %}" class="nav-link {% if 'customer' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-shopping-bag"></i> Customers
+            </a>
+            {% endif %}
+
+            <div class="nav-section-title">Reports</div>
+            <a href="{% url 'daily_report' %}" class="nav-link {% if request.resolver_match.url_name == 'daily_report' %}active{% endif %}">
+                <i class="fas fa-calendar-day"></i> Daily Report
+            </a>
+            <a href="{% url 'weekly_report' %}" class="nav-link {% if request.resolver_match.url_name == 'weekly_report' %}active{% endif %}">
+                <i class="fas fa-calendar-week"></i> Weekly Report
+            </a>
+            <a href="{% url 'monthly_report' %}" class="nav-link {% if request.resolver_match.url_name == 'monthly_report' %}active{% endif %}">
+                <i class="fas fa-calendar-alt"></i> Monthly Report
+            </a>
+            <a href="{% url 'farmer_report' %}" class="nav-link {% if request.resolver_match.url_name == 'farmer_report' %}active{% endif %}">
+                <i class="fas fa-user-chart"></i> Farmer-wise Report
+            </a>
+            <a href="{% url 'shift_report' %}" class="nav-link {% if request.resolver_match.url_name == 'shift_report' %}active{% endif %}">
+                <i class="fas fa-sun"></i> Morning / Evening
+            </a>
+            <a href="{% url 'fat_report' %}" class="nav-link {% if request.resolver_match.url_name == 'fat_report' %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i> Fat &amp; SNF Report
+            </a>
+            {% if user_role == 'admin' or user_role == 'accountant' %}
+            <a href="{% url 'payment_report' %}" class="nav-link {% if request.resolver_match.url_name == 'payment_report' %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i> Payment Report
+            </a>
+            <a href="{% url 'pending_payment_report' %}" class="nav-link {% if request.resolver_match.url_name == 'pending_payment_report' %}active{% endif %}">
+                <i class="fas fa-exclamation-circle"></i> Pending Payments
+            </a>
+            {% endif %}
+
+            {% if user_role == 'admin' %}
+            <div class="nav-section-title">Admin</div>
+            <a href="{% url 'user_management' %}" class="nav-link {% if 'user_' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-user-shield"></i> User Management
+            </a>
+            {% endif %}
+
+            {% endif %}
+            
+            <div style="margin-top: 20px; padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <a href="{% url 'logout' %}" class="nav-link" style="color: #ff8a80; border-radius: 8px;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <div class="main-content">
+        <div class="topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <button onclick="document.getElementById('sidebar').classList.toggle('open')" style="display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--primary);" id="menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-date"><i class="far fa-calendar-alt"></i> <span id="current-date"></span></div>
+                <a href="{% url 'profile' %}" class="user-badge">
+                    <div class="avatar">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+                    <span style="font-size:13px;font-weight:500;">{{ user.get_full_name|default:user.username }}</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            {% if messages %}
+            <div class="messages-container">
+                {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}">
+                    <i class="fas {% if msg.tags == 'success' %}fa-check-circle{% elif msg.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                    {{ msg }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+    
+    <script>
+        // Date display
+        const d = new Date();
+        document.getElementById('current-date') && (document.getElementById('current-date').textContent = d.toLocaleDateString('en-IN', {weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+        
+        // Auto-hide messages
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(a => { a.style.opacity = '0'; a.style.transition = 'opacity 0.5s'; setTimeout(() => a.remove(), 500); });
+        }, 4000);
+        
+        // Responsive menu
+        if (window.innerWidth <= 768) {
+            document.getElementById('menu-btn') && (document.getElementById('menu-btn').style.display = 'flex');
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

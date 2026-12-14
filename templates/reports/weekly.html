@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Weekly Report — DairyPro{% endblock %}
+{% block page_title %}Weekly Collection Report{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Weekly Milk Collection Report</h2><p>{{ from_date }} to {{ to_date }}</p></div>
+</div>
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body">
+    <form method="get" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="margin:0;"><label class="form-label">From Date</label><input type="date" name="from_date" value="{{ from_date }}" class="form-control"></div>
+      <div class="form-group" style="margin:0;"><label class="form-label">To Date</label><input type="date" name="to_date" value="{{ to_date }}" class="form-control"></div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+  </div>
+</div>
+<div class="stats-grid" style="margin-bottom:20px;">
+  <div class="stat-card"><div class="stat-icon green"><i class="fas fa-flask"></i></div><div class="stat-info"><div class="stat-value">{{ grand_qty|floatformat:1 }}L</div><div class="stat-label">Weekly Total Milk</div></div></div>
+  <div class="stat-card"><div class="stat-icon amber"><i class="fas fa-rupee-sign"></i></div><div class="stat-info"><div class="stat-value">₹{{ grand_amt|floatformat:2 }}</div><div class="stat-label">Weekly Total Amount</div></div></div>
+</div>
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Date</th><th>Entries</th><th>Total Qty (L)</th><th>Avg Fat%</th><th>Avg SNF%</th><th>Total Amount</th></tr></thead>
+        <tbody>
+        {% for row in daily_breakdown %}
+        <tr>
+          <td><strong>{{ row.date|date:"d M Y (D)" }}</strong></td>
+          <td>{{ row.entries }}</td>
+          <td>{{ row.total_qty|floatformat:2 }}</td>
+          <td>{{ row.avg_fat|floatformat:1 }}</td>
+          <td>{{ row.avg_snf|floatformat:1 }}</td>
+          <td><strong style="color:var(--success)">₹{{ row.total_amt|floatformat:2 }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">No collections found for this range.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

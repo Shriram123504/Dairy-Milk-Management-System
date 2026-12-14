@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard — DairyPro{% endblock %}
+{% block page_title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_farmers }}</div>
+            <div class="stat-label">Active Farmers</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon amber"><i class="fas fa-sun"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ morning_milk|floatformat:1 }}L</div>
+            <div class="stat-label">Today's Morning</div>
+            <div class="stat-sub">₹{{ morning_amount|floatformat:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-moon"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ evening_milk|floatformat:1 }}L</div>
+            <div class="stat-label">Today's Evening</div>
+            <div class="stat-sub">₹{{ evening_amount|floatformat:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-flask"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ today_milk|floatformat:1 }}L</div>
+            <div class="stat-label">Today's Total Milk</div>
+            <div class="stat-sub">₹{{ today_amount|floatformat:0 }} total</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <h3><i class="fas fa-bolt" style="color:var(--accent)"></i> Quick Actions</h3>
+    </div>
+    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:12px;">
+        <a href="{% url 'collection_add' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Record Milk Collection</a>
+        <a href="{% url 'farmer_add' %}" class="btn btn-outline"><i class="fas fa-user-plus"></i> Register Farmer</a>
+        <a href="{% url 'collection_list' %}" class="btn btn-outline"><i class="fas fa-list"></i> Collection History</a>
+        <a href="{% url 'daily_report' %}" class="btn btn-outline"><i class="fas fa-file-alt"></i> Daily Report</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-clock" style="color:var(--primary)"></i> Recent Collection Records</h3>
+        <a href="{% url 'collection_list' %}" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Farmer</th><th>Date</th><th>Shift</th><th>Qty (L)</th><th>Fat%</th><th>SNF%</th><th>Rate</th><th>Amount</th></tr></thead>
+                <tbody>
+                {% for c in recent_collections %}
+                <tr>
+                    <td><strong>{{ c.farmer.name }}</strong><br><small style="color:var(--text-muted)">{{ c.farmer.farmer_id }}</small></td>
+                    <td>{{ c.date|date:"d M Y" }}</td>
+                    <td><span class="badge {% if c.shift == 'morning' %}badge-info{% else %}badge-warning{% endif %}">{{ c.shift|title }}</span></td>
+                    <td><strong>{{ c.quantity }}</strong></td>
+                    <td>{{ c.fat }}</td>
+                    <td>{{ c.snf }}</td>
+                    <td>₹{{ c.rate|floatformat:2 }}</td>
+                    <td><strong style="color:var(--success)">₹{{ c.total_amount|floatformat:2 }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">No collections recorded yet</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

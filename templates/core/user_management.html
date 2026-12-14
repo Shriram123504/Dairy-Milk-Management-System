@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header"><div><h2>System Users</h2><p>Manage Admin, Staff, Accountant, and Farmer accounts</p></div></div>
+<div style="display:grid;grid-template-columns:1fr 360px;gap:24px;">
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Linked Farmer</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for u in users %}
+          <tr>
+            <td><strong>{{ u.username }}</strong><br><small style="color:var(--text-muted)">{{ u.email|default:"—" }}</small></td>
+            <td>{{ u.get_full_name|default:"—" }}</td>
+            <td><span class="badge badge-info">{% if u.is_superuser %}Admin{% elif u.profile %}{{ u.profile.role|title }}{% else %}Staff{% endif %}</span></td>
+            <td>{% if u.farmer_profile %}{{ u.farmer_profile.farmer_id }} - {{ u.farmer_profile.name }}{% else %}—{% endif %}</td>
+            <td><span class="badge {% if u.is_active %}badge-success{% else %}badge-secondary{% endif %}">{% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+            <td style="display:flex;gap:6px;">
+              <a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-outline" title="Edit"><i class="fas fa-edit"></i></a>
+              {% if u != request.user %}
+              <form method="post" action="{% url 'toggle_user_status' u.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-primary{% endif %}" title="{% if u.is_active %}Deactivate{% else %}Activate{% endif %}">
+                  <i class="fas {% if u.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Add User</h3></div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input name="first_name" class="form-control"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input name="last_name" class="form-control"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Username *</label><input name="username" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input name="phone" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" required></div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select name="role" id="add-role" class="form-control" onchange="toggleAddFarmer()">
+            <option value="staff">Staff</option>
+            <option value="accountant">Accountant</option>
+            <option value="admin">Admin</option>
+            <option value="farmer">Farmer</option>
+          </select>
+        </div>
+        <div class="form-group" id="add-farmer-group" style="display:none;">
+          <label class="form-label">Link to Existing Farmer</label>
+          <select name="farmer_id" class="form-control">
+            <option value="">-- Select Unlinked Farmer --</option>
+            {% for f in unlinked_farmers %}
+            <option value="{{ f.pk }}">{{ f.farmer_id }} - {{ f.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%"><i class="fas fa-user-plus"></i> Add User</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleAddFarmer() {
+    const role = document.getElementById('add-role').value;
+    document.getElementById('add-farmer-group').style.display = role === 'farmer' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

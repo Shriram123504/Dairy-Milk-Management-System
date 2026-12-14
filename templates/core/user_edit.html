@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Edit User — DairyPro{% endblock %}
+{% block page_title %}Edit User{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h2>Edit User: {{ target_user.username }}</h2></div>
+    <a href="{% url 'user_management' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card" style="max-width:600px;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">First Name</label><input name="first_name" class="form-control" value="{{ target_user.first_name }}"></div>
+                <div class="form-group"><label class="form-label">Last Name</label><input name="last_name" class="form-control" value="{{ target_user.last_name }}"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ target_user.email }}"></div>
+                <div class="form-group"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ target_profile.phone }}"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Role</label>
+                <select name="role" id="edit-role" class="form-control" onchange="toggleFarmerSelect()">
+                    <option value="staff" {% if target_profile.role == 'staff' %}selected{% endif %}>Staff</option>
+                    <option value="accountant" {% if target_profile.role == 'accountant' %}selected{% endif %}>Accountant</option>
+                    <option value="admin" {% if target_profile.role == 'admin' %}selected{% endif %}>Admin</option>
+                    <option value="farmer" {% if target_profile.role == 'farmer' %}selected{% endif %}>Farmer</option>
+                </select>
+            </div>
+            <div class="form-group" id="farmer-link-group" style="display:{% if target_profile.role == 'farmer' %}block{% else %}none{% endif %};">
+                <label class="form-label">Linked Farmer Record</label>
+                <select name="farmer_id" class="form-control">
+                    <option value="">-- Select Farmer --</option>
+                    {% if current_farmer %}
+                    <option value="{{ current_farmer.pk }}" selected>{{ current_farmer.farmer_id }} - {{ current_farmer.name }} (Current)</option>
+                    {% endif %}
+                    {% for f in unlinked_farmers %}
+                    <option value="{{ f.pk }}">{{ f.farmer_id }} - {{ f.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group"><label class="form-label">Address</label><textarea name="address" class="form-control" rows="2">{{ target_profile.address }}</textarea></div>
+            <div class="form-group"><label class="form-label">New Password (leave blank to keep current)</label><input type="password" name="new_password" class="form-control"></div>
+            {% if target_user != request.user %}
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" name="is_active" {% if target_user.is_active %}checked{% endif %}> Account Active
+                </label>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleFarmerSelect() {
+    const role = document.getElementById('edit-role').value;
+    document.getElementById('farmer-link-group').style.display = role === 'farmer' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
